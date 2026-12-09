@@ -21,7 +21,6 @@ const FOV = 35
 const MARGEN = 0.93 // fracción del campo visual que puede ocupar el portátil (el resto es margen)
 const RAD = Math.PI / 180
 const LID_ABIERTA = 110 // ángulo de la tapa en el modelo (blender/laptop.py: LID_OPEN_DEG)
-const LID_CERRANDO = 10 // ángulo inicial de la intro (casi cerrada)
 // Eje de la bisagra (three, Y arriba): HINGE de laptop.py (x, z, -y) = borde trasero inferior de la tapa junto al chasis.
 const BISAGRA = new THREE.Vector3(0, 0.0105, -0.1085)
 const SEPARACION_TRAY = 0.75 // trayectoria: explosión algo más compacta para que llene el escenario
@@ -610,7 +609,14 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
     const paso = PASOS.find((x) => piezaDe(x.id) === n && x.e[n])
     return paso ? Math.min(1, Math.max(0, (S[n] ?? 0) / paso.e[n])) : 0
   }
+  const secContacto = document.getElementById('contacto')
   const actualizarEtiquetas = (bob: number, instante: boolean): boolean => {
+    // Escritorio: en cuanto contacto pasa de la mitad de la pantalla (o se llega al final) manda contacto, aunque el
+    // observador de secciones no haya llegado a marcarlo (con pantallas bajas contacto nunca cruza la línea de lectura).
+    if (!movil && secContacto && secContacto.dataset.pieza && stage.dataset.active !== secContacto.dataset.pieza) {
+      const final = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2
+      if (final || secContacto.getBoundingClientRect().top < window.innerHeight * 0.5) stage.dataset.active = secContacto.dataset.pieza
+    }
     const act = stage.dataset.active
     entradas.length = 0
     let todas = false
@@ -645,7 +651,7 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
   // ---- Bucle bajo demanda (el ticker de gsap se detiene con la pestaña oculta) ----
   const heroVisible = () => stage.dataset.active === piezaHero && window.scrollY < window.innerHeight * 0.8
   const bobEstado = { env: 0, n: 0 }
-  let introHecha = reduce
+  const introHecha = true
   const normalPantalla = new THREE.Vector3(0, 0.342, 0.94)
   let renderPrev = 0
   let tMuestra = 0
@@ -707,7 +713,10 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
     if (actualizarEtiquetas(bob, reduce)) sucio = true
     // Escritorio: al asomar el pie de página, el portátil sube con él en vez de quedar cortado.
     const sube = movil || !pieEl ? 0 : Math.max(0, innerHeight - pieEl.getBoundingClientRect().top)
-    if (sube !== subeAnt) canvas.style.transform = (subeAnt = sube) ? `translateY(${-sube}px)` : ''
+    if (sube !== subeAnt) {
+      canvas.style.transform = (subeAnt = sube) ? `translateY(${-sube}px)` : ''
+      etiquetas.desplazar(sube) // las etiquetas siguen al canvas (y se funden) para no invadir el pie
+    }
     renderer.render(scene, camera)
     if (movil) {
       // Si los fotogramas seguidos tardan demasiado (GPU modesta), baja la resolución un escalón (1,5 -> 1,25 -> 1).
@@ -827,7 +836,17 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
         scrollTrigger: {
           trigger: sec,
           start: () => (mqMovil.matches ? inicioMovil(i) : 'top 75%'),
-          end: () => (mqMovil.matches ? finMovil(i) : 'top 25%'),
+          // Última sección (contacto): con pantallas bajas 'top 25%' queda más allá del final de la página y el portátil
+          // se quedaba a medio armar; el recorrido termina como tarde al llegar al final.
+          end: () =>
+            mqMovil.matches
+              ? finMovil(i)
+              : i === PASOS.length - 1
+                ? Math.max(
+                    sec.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.75 + 40,
+                    Math.min(sec.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.25, ScrollTrigger.maxScroll(window)),
+                  )
+                : 'top 25%',
           scrub: 0.8,
         },
       })
@@ -837,14 +856,9 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
   }
 
   document.addEventListener('visibilitychange', pedir)
-  // Intro: solo si la persona sigue en el inicio. La tapa arranca casi cerrada y la pantalla apagada.
-  const hacerIntro = !reduce && stage.dataset.active === piezaHero && window.scrollY < window.innerHeight * 0.4
-  if (hacerIntro) {
-    lid.a = LID_CERRANDO
-    pant.brillo = 0
-  } else {
-    pi.completar()
-  }
+  // Sin animación de entrada: el póster (imagen del portátil en su pose de inicio) ya está en pantalla y el 3D se funde sobre él
+  // en la misma pose, tamaño y posición; así no hay salto. La pantalla arranca con el saludo ya escrito.
+  pi.completar()
   tickPantalla?.(gsap.ticker.time)
   ajustar()
   document.body.appendChild(canvas)
@@ -860,15 +874,4 @@ export async function iniciar(stage: HTMLElement, opc: { reduce: boolean }): Pro
       pedirRefresco()
     }
   })
-  if (hacerIntro) {
-    gsap.set(canvas, { y: 26, scale: 0.97 })
-    // En pausa hasta pintar un par de fotogramas con la tapa cerrada: así la compilación de shaders no se come el arranque.
-    const intro = gsap
-      .timeline({ paused: true, onUpdate: pedir, onComplete: () => (introHecha = true) })
-      .to(canvas, { y: 0, scale: 1, duration: 1.5, ease: 'power2.out', clearProps: 'transform' }, 0)
-      .to(lid, { a: LID_ABIERTA, duration: 1.25, ease: 'back.out(1.15)' }, 0.1)
-      .to(pant, { brillo: 1, duration: 0.6, ease: 'power1.inOut' }, 1.0)
-      .call(() => pi.empezar(gsap.ticker.time), [], 1.6)
-    requestAnimationFrame(() => requestAnimationFrame(() => intro.play(0)))
-  }
 }

@@ -25,6 +25,8 @@ const ICONO_TEMA =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'
 const ICONO_NICOS =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const ICONO_MENU =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="mn-1" d="M4 7h16"/><path class="mn-2" d="M4 12h16"/><path class="mn-3" d="M4 17h16"/></g></svg>'
 const D_DESCARGA = 'M12 3v12m0 0l-5-5m5 5l5-5M5 20h14'
 const ICONO_DESCARGA = svg(16, D_DESCARGA)
 const ICONO_DESCARGA_FAB = svg(22, D_DESCARGA)
@@ -52,20 +54,6 @@ const VENTANA = '<div class="ventana" aria-hidden="true"></div>'
 /** Bloques de cristal esmerilado (móvil): `t` = cabecera de la sección (antes del hueco), `b` = el resto. En escritorio son transparentes al layout. */
 const cris = (t: 't' | 'b', html: string): string => `<div class="cris cris-${t}">${html}</div>`
 
-function ilustracion(): string {
-  return `<svg class="laptop" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
-  <g class="p p-tapa"><rect x="70" y="14" width="260" height="170" rx="12"/></g>
-  <g class="p p-pantalla"><rect x="84" y="28" width="232" height="142" rx="4"/><path d="M100 50h90M100 68h140M100 86h60" class="ln"/></g>
-  <g class="p p-chasis"><path d="M40 296l30-100h260l30 100z"/><path d="M40 296h320" class="ln"/></g>
-  <g class="p p-teclado"><path d="M96 214h208M90 234h220M84 254h232" class="ln key"/><rect x="160" y="270" width="80" height="12" rx="3"/></g>
-  <g class="p p-placa"><rect x="60" y="312" width="150" height="24" rx="3"/></g>
-  <g class="p p-cpu"><rect x="86" y="317" width="14" height="14" rx="2"/></g>
-  <g class="p p-antena"><path d="M370 140v-60M370 80l-14-18M370 80l14-18" class="ln"/><circle cx="370" cy="144" r="4"/></g>
-  <g class="p p-bateria"><rect x="222" y="314" width="70" height="20" rx="3"/><rect x="292" y="320" width="5" height="8"/></g>
-  <g class="p p-disco"><rect x="304" y="314" width="48" height="20" rx="3"/></g>
-</svg>`
-}
-
 /** Enlace secundario (texto sutil) al CV en el otro idioma. */
 function cvOtro(c: Contenido, raiz: string): string {
   const { texto, archivo } = c.ui.cvOtro
@@ -87,20 +75,32 @@ function cabecera(c: Contenido, raiz: string): string {
       <a class="lang-switch" id="idioma" href="${raiz}${u.idioma.ruta}" hreflang="${u.idioma.lang}" lang="${u.idioma.lang}" aria-label="${e(u.idioma.aria)}" onclick="try{localStorage.setItem('lang','${u.idioma.lang}')}catch(e){}">${e(u.idioma.texto)}</a>
       <button type="button" class="nicos-btn" id="nicos-abrir" aria-label="${e(c.nicos.botonCabecera)}" aria-haspopup="dialog">${ICONO_NICOS}<span class="nb-t">${e(c.nicos.botonCabecera)}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
       <button type="button" class="icon-btn" id="tema" aria-label="${e(u.temaAria)}">${ICONO_TEMA}</button>
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="${e(u.menu)}" aria-expanded="false" aria-controls="menu-movil">${ICONO_MENU}</button>
     </div>
   </div>
   <nav class="subnav" aria-label="${e(u.navAria)}"><div class="subnav-in">${movil}</div></nav>
   <span class="progress" id="progreso" aria-hidden="true"></span>
 </header>
+<div class="menu-fondo" id="menu-fondo" hidden></div>
+<nav class="menu" id="menu-movil" aria-label="${e(u.navAria)}" hidden>
+  <ul class="menu-lista">${NAV_MOVIL.map((k, i) => `<li><a href="#${k}"><span class="mn-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${e(u.nav[k])}</a></li>`).join('')}</ul>
+  <div class="menu-pie">
+    <a class="btn" href="${cv}" download>${ICONO_DESCARGA}<span>${e(u.descargarCv)}</span></a>
+    <a class="btn btn-ghost menu-lang" href="${raiz}${u.idioma.ruta}" hreflang="${u.idioma.lang}" lang="${u.idioma.lang}" onclick="try{localStorage.setItem('lang','${u.idioma.lang}')}catch(e){}">${e(u.idioma.aria)}</a>
+  </div>
+</nav>
 <a class="cv-fab" href="${cv}" download aria-label="${e(u.cvFabAria)}">${ICONO_DESCARGA_FAB}</a>`
 }
 
-/** Render estático del portátil armado para móvil (sin 3D): una imagen por tema; CSS muestra la que toca. Decorativa. */
-function visualMovil(raiz: string): string {
+/** Póster del portátil en su pose de inicio (captura del propio 3D, fondo transparente): una imagen por tema, CSS muestra la que toca.
+ *  Es lo que se ve mientras carga la escena (el 3D se funde encima en la misma pose) y lo que se queda con movimiento reducido
+ *  o sin WebGL. Decorativo. Las que no se ven (display:none) no se descargan gracias a loading="lazy". */
+function poster(raiz: string): string {
   const img = (tema: 'oscuro' | 'claro') =>
-    `<picture class="vis-${tema}"><source type="image/avif" srcset="${raiz}img/portatil-${tema}.avif" /><img src="${raiz}img/portatil-${tema}.webp" width="780" height="770" alt="" loading="lazy" decoding="async" fetchpriority="low" /></picture>`
-  return `<div class="hero-vis" aria-hidden="true">${img('oscuro')}${img('claro')}</div>`
+    `<picture class="vis-${tema}"><source type="image/avif" srcset="${raiz}img/portatil-${tema}.avif" /><img src="${raiz}img/portatil-${tema}.webp" width="1008" height="924" alt="" loading="lazy" decoding="async" fetchpriority="high" /></picture>`
+  return `${img('oscuro')}${img('claro')}`
 }
+const visualMovil = (raiz: string): string => `<div class="hero-vis" aria-hidden="true">${poster(raiz)}</div>`
 
 /** Bloque "en 30 segundos": datos clave para un reclutador, justo bajo el héroe. */
 function resumen(c: Contenido['inicio']): string {
@@ -137,9 +137,11 @@ function sistemas(c: Contenido['sistemas'], u: Contenido['ui'], o: Opciones): st
     .map((it) => {
       const real = `capturas/${it.captura}`
       const hay = o.existe?.(real) ?? false
+      // Con captura real (public/capturas/<it.captura>, detectada al construir) se usa tal cual; si no, una recreación
+      // procedimental con el sello "Recreación — datos ilustrativos" (nunca se presenta como captura real).
       const media = hay
         ? `<img src="${e(raiz + real)}" width="1600" height="1000" loading="lazy" alt="${e(u.capturaDe)} ${e(it.nombre)}" />`
-        : `<div class="ph" role="img" aria-label="${e(u.capturaProx)}: ${e(it.nombre)}"><i></i><i></i><i></i><p class="ph-t">${e(it.nombre)}</p><p class="ph-s">${e(u.capturaProx)}</p></div>`
+        : `<div class="ph" role="img" aria-label="${e(u.recreacion)}: ${e(it.nombre)}"><i></i><i></i><i></i><p class="ph-t">${e(it.nombre)}</p></div><span class="sello" aria-hidden="true">${e(u.recreacion)}</span>`
       const chips = it.stack.map((s) => `<li>${e(s)}</li>`).join('')
       const fuente = codigo[it.codigo] ?? ''
       const lang = it.codigo.split('.').pop() ?? ''
@@ -354,8 +356,7 @@ export function renderHead(c: Contenido, sitio = ''): string {
   return `<title>${e(c.meta.titulo)}</title>
     <meta name="description" content="${e(c.meta.descripcion)}" />
     <meta name="author" content="${NOMBRE}" />
-    <meta name="theme-color" content="#161B26" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161B26" />
     ${og}
     <script type="application/ld+json">${jsonLd(ld)}</script>`
 }
@@ -387,7 +388,7 @@ ${trayectoria(c.trayectoria, c.ui)}
 ${contacto(c.contacto, c.nicos, c.ui)}
   </main>
   <aside class="stage" id="stage" data-active="${c.inicio.pieza}" data-modelo="${raiz}models/laptop.glb" aria-hidden="true">
-    <div class="stage-in">${ilustracion()}</div>
+    <div class="stage-in"><div class="poster">${poster(raiz)}</div></div>
   </aside>
 </div>
 ${pie(c, raiz)}

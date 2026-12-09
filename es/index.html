@@ -10,10 +10,21 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script>
       document.documentElement.classList.add('js');
+      // Tema oscuro por defecto en la primera visita (aunque el sistema esté en claro); el botón guarda la preferencia.
+      // Se fija antes del primer pintado para que no haya destello, y theme-color sigue al tema elegido.
+      var t = 'dark';
       try {
-        var t = localStorage.getItem('tema');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        var g = localStorage.getItem('tema');
+        if (g === 'light' || g === 'dark') t = g;
       } catch (e) {}
+      var r = document.documentElement;
+      r.setAttribute('data-theme', t);
+      var c = function () {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', r.getAttribute('data-theme') === 'light' ? '#EEF1F5' : '#161B26');
+      };
+      c();
+      new MutationObserver(c).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
     </script>
     <script type="module" src="/src/main.ts"></script>
   </head>

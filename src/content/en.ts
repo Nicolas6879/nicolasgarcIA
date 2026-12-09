@@ -26,7 +26,8 @@ export const en: Contenido = {
     temaAria: 'Switch between light and dark theme',
     idioma: { texto: 'ES', aria: 'ES – Ver en español', lang: 'es', ruta: 'es/' },
     capturaDe: 'Screenshot of',
-    capturaProx: 'Screenshot coming soon',
+    recreacion: 'Recreation — illustrative data',
+    menu: 'Menu',
     verCodigo: 'View code',
     verCaptura: 'View screenshot',
     fragmento: 'Simplified fragment',
@@ -63,7 +64,7 @@ export const en: Contenido = {
     ubicacion: 'Bucaramanga, Colombia · open to remote work',
     cifras: [
       { valor: '8', texto: 'systems in production' },
-      { valor: '600+', texto: 'paper documents replaced' },
+      { valor: '900+', texto: 'paper documents replaced' },
       { valor: '39%', texto: 'lower AI cost with my open source plugin' },
     ],
     botones: { cv: 'Download CV', contacto: 'Get in touch' },
@@ -88,7 +89,7 @@ export const en: Contenido = {
     items: [
       {
         nombre: 'ISO 9001 quality management system',
-        resultado: 'Replaced more than 600 paper documents and is used daily in 3 departments.',
+        resultado: 'Replaced more than 900 paper documents, and growing, and is used daily in 3 departments.',
         detalle: 'Six modules: documents, KPIs, audits, risks, corrective actions and change management. It was my undergraduate thesis.',
         stack: ['Vue 3', 'TypeScript', 'Pinia', 'Laravel', 'MySQL'],
         captura: 'calidad.webp',
@@ -104,7 +105,7 @@ export const en: Contenido = {
       },
       {
         nombre: 'Digital records',
-        resultado: 'Scanned, filed and signed PDFs in one place, instead of physical folders.',
+        resultado: 'More than 3,100 documents digitized in two branches in the first 9 days, instead of physical folders.',
         detalle: 'I also restructured the earlier attachments system that the ERP generated.',
         stack: ['Vue 3', 'Laravel', 'SQL Server'],
         captura: 'expedientes.webp',

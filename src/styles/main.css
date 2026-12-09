@@ -262,7 +262,11 @@ main section h2 { margin-bottom: 28px; }
 .ph i:nth-of-type(3) { left: 10.6%; }
 .ph p { margin: 0; }
 .ph-t { font-weight: 700; font-size: clamp(1rem, 2.6vw, 1.5rem); line-height: 1.2; }
-.ph-s { font-size: var(--t-sm); opacity: 0.7; }
+.sello {
+  position: absolute; top: 7px; right: 8px; z-index: 2; max-width: calc(100% - 78px); pointer-events: none;
+  font: 500 0.625rem / 1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #d7dce4;
+  padding: 3px 7px; border: 1px dashed rgb(215 220 228 / 0.55); border-radius: 4px; background: rgb(22 27 38 / 0.72);
+}
 .card-body { padding: 20px 22px 22px; }
 /* Captura -> código: .media aloja la captura (o el placeholder) y, con JS, el <canvas> del efecto. */
 .media { position: relative; }
@@ -397,32 +401,29 @@ main section h2 { margin-bottom: 28px; }
   .foot-links { justify-content: flex-start; }
 }
 
-/* Escenario (aquí irá el canvas 3D) */
-.stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); align-self: start; }
+/* Escenario: póster del portátil (imagen del propio 3D en su pose de inicio) y, encima del tiempo, el canvas 3D */
+.stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); align-self: start; container-type: size; }
 .stage-in { height: 100%; display: grid; place-items: center; }
-/* Canvas 3D: se funde cuando el modelo está listo y sustituye al SVG */
+/* Mismo tamaño y posición que el 3D en el inicio: ancho ≈ 91 % del escenario (o su alto, si es más bajo que ancho) y
+   centro 1,5 % a la derecha y 6,6 % por debajo (medido sobre el render; la imagen lleva 6 px de margen por lado). */
+.poster { --bw: min(91.2cqw, 100cqh); width: calc(var(--bw) * 1.025); transform: translate(calc(var(--bw) * 0.021), calc(var(--bw) * 0.07)); transition: opacity 0.35s ease 0.4s, visibility 0s linear 0.75s; }
+.poster picture, .poster img { display: block; width: 100%; height: auto; }
+/* Una imagen por tema (la otra queda display:none y no se descarga) */
+.vis-claro { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .vis-oscuro { display: none; }
+  :root:not([data-theme='dark']) .vis-claro { display: block; }
+}
+:root[data-theme='light'] .vis-oscuro { display: none; }
+:root[data-theme='light'] .vis-claro { display: block; }
+:root[data-theme='dark'] .vis-oscuro { display: block; }
+:root[data-theme='dark'] .vis-claro { display: none; }
+/* Canvas 3D: se funde cuando el modelo está listo y el póster se desvanece justo debajo */
 canvas.escena { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
 canvas.escena.is3d { opacity: 1; }
-.stage.is3d .stage-in { display: none; }
+.stage.is3d .poster { opacity: 0; visibility: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.laptop { width: 100%; max-height: 80%; overflow: visible; }
-.laptop .p { fill: none; stroke: color-mix(in srgb, var(--sec) 40%, var(--base)); stroke-width: 2; transition: stroke 0.4s ease, fill 0.4s ease; }
-.laptop .ln { stroke-linecap: round; }
-.laptop .p path.ln { fill: none; }
-.stage[data-active='tapa'] .p-tapa,
-.stage[data-active='pantalla'] .p-pantalla,
-.stage[data-active='placa'] .p-placa,
-.stage[data-active='cpu'] .p-cpu,
-.stage[data-active='antena'] .p-antena,
-.stage[data-active='bateria'] .p-bateria,
-.stage[data-active='teclado'] .p-teclado,
-.stage[data-active='disco'] .p-disco,
-.stage[data-active='chasis'] .p-chasis {
-  stroke: var(--acc); stroke-width: 3.5; fill: color-mix(in srgb, var(--acc) 16%, transparent);
-}
-.stage[data-active='antena'] .p-antena path,
-.stage[data-active='tapa'] .p-tapa rect { fill: none; }
 
 /* Entrada: visible por defecto; solo se oculta si corre JS */
 .js .rv { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; }
@@ -494,10 +495,11 @@ html.lenis, html.lenis body { height: auto; }
   .subnav-in {
     display: flex; gap: 2px; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
     scrollbar-width: none; padding-inline: calc(var(--gutter) - 8px);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 44px), transparent);
   }
   .subnav-in::-webkit-scrollbar { display: none; }
+  .subnav-in::after { content: ''; flex: 0 0 36px; } /* deja llegar la última sección (Contacto) hasta el centro, fuera del difuminado */
   .subnav a {
     position: relative; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
     font-size: var(--t-sm); color: var(--muted); text-decoration: none; white-space: nowrap; scroll-snap-align: center;
@@ -512,18 +514,9 @@ html.lenis, html.lenis body { height: auto; }
 
   /* Hero: más aire bajo la cabecera */
   .hero { padding-top: calc(var(--header-h) + 28px); }
-  .hero-vis { display: block; height: 100%; margin: 0 auto; opacity: 0.92; aspect-ratio: 780 / 770; max-width: 100%; transition: opacity 0.5s ease; }
+  .hero-vis { display: block; height: 100%; margin: 0 auto; opacity: 0.92; aspect-ratio: 1008 / 924; max-width: 92%; transition: opacity 0.5s ease; }
   .hero-vis picture { display: block; height: 100%; }
-  .hero-vis img { width: auto; height: 100%; max-width: 100%; margin: 0 auto; aspect-ratio: 780 / 770; object-fit: contain; }
-  .hero-vis .vis-claro { display: none; }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme='dark']) .hero-vis .vis-oscuro { display: none; }
-    :root:not([data-theme='dark']) .hero-vis .vis-claro { display: block; }
-  }
-  :root[data-theme='light'] .hero-vis .vis-oscuro { display: none; }
-  :root[data-theme='light'] .hero-vis .vis-claro { display: block; }
-  :root[data-theme='dark'] .hero-vis .vis-oscuro { display: block; }
-  :root[data-theme='dark'] .hero-vis .vis-claro { display: none; }
+  .hero-vis img { width: auto; height: 100%; max-width: 100%; margin: 0 auto; aspect-ratio: 1008 / 924; object-fit: contain; }
 
   body::before { background: radial-gradient(70vmax 50vmax at 60% 30%, color-mix(in srgb, var(--acc) 6%, transparent), transparent 66%); }
   body::after {
@@ -619,6 +612,35 @@ html.lenis, html.lenis body { height: auto; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .rv { opacity: 1; transform: none; }
+}
+
+/* Menú móvil (botón de la cabecera + panel con todas las secciones, CV e idioma) */
+.menu-btn, .menu, .menu-fondo { display: none; }
+.menu-btn svg path { transition: transform 0.2s ease, opacity 0.15s ease; transform-box: fill-box; transform-origin: center; }
+.menu-btn[aria-expanded='true'] .mn-1 { transform: translateY(5px) rotate(45deg); }
+.menu-btn[aria-expanded='true'] .mn-2 { opacity: 0; }
+.menu-btn[aria-expanded='true'] .mn-3 { transform: translateY(-5px) rotate(-45deg); }
+@media (max-width: 859px) {
+  .js .menu-btn { display: grid; }
+  .menu-fondo:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 48; background: rgb(0 0 0 / 0.5); }
+  .menu:not([hidden]) {
+    display: flex; flex-direction: column; position: fixed; left: 0; right: 0; z-index: 49;
+    top: var(--menu-top, var(--header-h)); max-height: calc(100vh - var(--menu-top, var(--header-h))); max-height: calc(100dvh - var(--menu-top, var(--header-h)));
+    overflow-y: auto; overscroll-behavior: contain; background: var(--base); border-bottom: 1px solid var(--border);
+    padding: 4px var(--gutter) calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 24px 40px rgb(0 0 0 / 0.35);
+  }
+  .menu-lista { margin: 0; padding: 0; list-style: none; }
+  .menu-lista a {
+    display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 4px; border-bottom: 1px solid var(--border);
+    font: 600 var(--t-lg) / 1.2 var(--f-title); color: var(--sec); text-decoration: none;
+  }
+  .menu-lista a[aria-current] { color: var(--acc-txt); }
+  .menu-lista a:focus-visible { outline-offset: -3px; border-radius: 8px; }
+  .mn-n { width: 1.6em; font: 500 var(--t-xs) / 1 var(--f-mono); color: var(--muted); }
+  .menu-pie { display: grid; gap: 10px; margin-top: 16px; }
+  .menu-pie .btn { justify-content: center; text-align: center; }
+  html.menu-abierto { overflow: hidden; }
+  html.menu-abierto .cv-fab { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
 /* Foco dentro de contenedores que recortan (logo y tira de secciones en móvil) */

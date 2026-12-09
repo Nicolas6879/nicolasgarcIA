@@ -8,7 +8,7 @@ const NOMBRES: Record<string, Record<string, string>> = {
 }
 
 const CSS = `
-.etq-capa{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.etq-capa{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:opacity .25s ease}
 .etq-capa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .etq-capa .etq-l{stroke:var(--sec);stroke-opacity:.55;stroke-width:1;fill:none;opacity:0;transition:opacity .3s ease}
 .etq-capa .etq-p{fill:var(--acc);opacity:0;transition:opacity .3s ease}
@@ -41,6 +41,8 @@ export interface Entrada {
 export interface Etiquetas {
   /** Devuelve true mientras siga animándose (hay que seguir pidiendo fotogramas). */
   actualizar(entradas: Entrada[], zona: Zona, todas: boolean, instante: boolean): boolean
+  /** Sube la capa `px` (igual que el canvas cuando asoma el pie) y la funde si el pie ya tapa buena parte del escenario. */
+  desplazar(px: number): void
 }
 
 interface Item {
@@ -94,6 +96,10 @@ export function crearEtiquetas(): Etiquetas {
   }
 
   return {
+    desplazar(px) {
+      capa.style.transform = px ? `translateY(${-px}px)` : ''
+      capa.style.opacity = px > 24 ? '0' : ''
+    },
     actualizar(entradas, zona, todas, instante) {
       const vivos = new Set(entradas.map((e) => e.id))
       for (const [id, it] of items) {

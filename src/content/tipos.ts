@@ -34,7 +34,10 @@ export interface Contenido {
     temaAria: string
     idioma: { texto: string; aria: string; lang: Idioma; ruta: string }
     capturaDe: string
-    capturaProx: string
+    /** Sello de la recreación procedimental cuando no hay captura real. */
+    recreacion: string
+    /** Nombre del botón de menú (móvil). */
+    menu: string
     verCodigo: string
     verCaptura: string
     fragmento: string

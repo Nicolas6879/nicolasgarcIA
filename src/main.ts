@@ -9,9 +9,7 @@ const hayIO = 'IntersectionObserver' in window
 
 // Tema
 document.getElementById('tema')?.addEventListener('click', () => {
-  const actual =
-    root.getAttribute('data-theme') ?? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-  const nuevo = actual === 'light' ? 'dark' : 'light'
+  const nuevo = root.dataset.theme === 'light' ? 'dark' : 'light'
   if (!reduce) {
     root.classList.add('tema-anim')
     setTimeout(() => root.classList.remove('tema-anim'), 350)
@@ -23,6 +21,9 @@ document.getElementById('tema')?.addEventListener('click', () => {
     /* sin almacenamiento */
   }
 })
+
+// Menú de secciones en móvil: chunk perezoso al primer toque
+document.getElementById('menu-btn')?.addEventListener('click', () => void import('./menu').then((m) => m.alternar()))
 
 // nicOS: terminal (Ctrl/Cmd + K), escritorio y mini-terminal de contacto. Todo en un chunk perezoso.
 type Nicos = typeof import('./nicos/escritorio')
@@ -188,7 +189,7 @@ if (barra) {
 
 // Portátil 3D: con WebGL y después del primer pintado. En escritorio (>= 860px) vive en el escenario; en móvil es el fondo de
 // la página y se omite con movimiento reducido, ahorro de datos, poca memoria o sin WebGL (queda la imagen estática).
-// Three, GSAP y Lenis viven en un chunk aparte; mientras tanto (o sin WebGL) queda el SVG.
+// Three, GSAP y Lenis viven en un chunk aparte; mientras tanto (o sin WebGL / con movimiento reducido) queda el póster.
 function hayWebGL(): boolean {
   try {
     const c = document.createElement('canvas')
@@ -203,9 +204,10 @@ function hayWebGL(): boolean {
 const anchoMin = window.matchMedia('(min-width: 860px)')
 let tresD = false
 function aptoMovil(): boolean {
+  if (reduce) return false // movimiento reducido: se queda el póster
   if (anchoMin.matches) return true
   const n = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
-  return !reduce && !n.connection?.saveData && !(n.deviceMemory !== undefined && n.deviceMemory <= 2)
+  return !n.connection?.saveData && !(n.deviceMemory !== undefined && n.deviceMemory <= 2)
 }
 function cargar3D() {
   if (tresD || !stage || !aptoMovil() || !hayWebGL()) return
@@ -279,34 +281,6 @@ idioma?.addEventListener('click', () => {
   idioma.setAttribute('href', base + window.location.hash)
 })
 
-// Copiar correo
+// Copiar correo (chunk perezoso: la acción corre dentro de la activación del toque)
 const btn = document.getElementById('copiar') as HTMLButtonElement | null
-const aviso = document.getElementById('copiado')
-btn?.addEventListener('click', async () => {
-  const valor = btn.dataset.valor ?? ''
-  let ok = false
-  try {
-    await navigator.clipboard.writeText(valor)
-    ok = true
-  } catch {
-    const mail = document.getElementById('correo')
-    if (mail) {
-      const r = document.createRange()
-      r.selectNodeContents(mail)
-      const sel = window.getSelection()
-      sel?.removeAllRanges()
-      sel?.addRange(r)
-      try {
-        ok = document.execCommand('copy')
-      } catch {
-        ok = false
-      }
-    }
-  }
-  const prev = btn.textContent
-  btn.textContent = (ok ? btn.dataset.ok : btn.dataset.fallo) ?? ''
-  if (aviso) aviso.textContent = (ok ? btn.dataset.avisoOk : btn.dataset.avisoFallo) ?? ''
-  setTimeout(() => {
-    btn.textContent = prev
-  }, 2000)
-})
+btn?.addEventListener('click', () => void import('./copiar').then((m) => m.copiar(btn)))

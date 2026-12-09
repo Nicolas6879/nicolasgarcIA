@@ -181,9 +181,11 @@ function dibujarMock(ctx: CanvasRenderingContext2D, W: number, H: number, col: C
   }
   ctx.fillStyle = col.texto
   ctx.fillText(nombre, x0, barra + H * 0.11)
-  ctx.font = `500 ${H * 0.036}px ${FUENTE}`
-  ctx.fillStyle = col.muted
-  ctx.fillText(sub, x0, barra + H * 0.165)
+  if (sub) {
+    ctx.font = `500 ${H * 0.036}px ${FUENTE}`
+    ctx.fillStyle = col.muted
+    ctx.fillText(sub, x0, barra + H * 0.165)
+  }
   // Tres tarjetas con cifra
   const cw = (w0 - W * 0.04) / 3
   for (let i = 0; i < 3; i++) {
@@ -728,7 +730,7 @@ export async function iniciar(els: HTMLElement[], opc: Opciones): Promise<void> 
       img: media.querySelector('img'),
       indice,
       nombre: el.querySelector('h3')?.textContent ?? '',
-      sub: media.querySelector('.ph-s')?.textContent ?? '',
+      sub: '', // la recreación se rotula con el sello HTML (.sello), no dentro del dibujo
       archivo: cod.dataset.archivo ?? '',
       codigo: code.textContent ?? '',
       cap: cod.querySelector('.cod-cap')?.textContent ?? '',

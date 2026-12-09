@@ -28,7 +28,8 @@ export const es: Contenido = {
     temaAria: 'Cambiar tema claro u oscuro',
     idioma: { texto: 'EN', aria: 'EN – View in English', lang: 'en', ruta: '' },
     capturaDe: 'Captura de',
-    capturaProx: 'Captura próximamente',
+    recreacion: 'Recreación — datos ilustrativos',
+    menu: 'Menú',
     verCodigo: 'Ver código',
     verCaptura: 'Ver captura',
     fragmento: 'Fragmento simplificado',
@@ -65,7 +66,7 @@ export const es: Contenido = {
     ubicacion: 'Bucaramanga, Colombia · disponible para trabajo remoto',
     cifras: [
       { valor: '8', texto: 'sistemas en producción' },
-      { valor: '600+', texto: 'documentos en papel reemplazados' },
+      { valor: '900+', texto: 'documentos en papel reemplazados' },
       { valor: '39 %', texto: 'menos costo de IA con mi plugin de código abierto' },
     ],
     botones: { cv: 'Descargar CV', contacto: 'Escribirme' },
@@ -91,7 +92,7 @@ export const es: Contenido = {
     items: [
       {
         nombre: 'Sistema de gestión de calidad ISO 9001',
-        resultado: 'Reemplazó más de 600 documentos en papel y se usa a diario en 3 áreas.',
+        resultado: 'Reemplazó más de 900 documentos en papel, y sigue creciendo, y se usa a diario en 3 áreas.',
         detalle: 'Seis módulos: documentos, indicadores, auditorías, riesgos, acciones correctivas y gestión del cambio. Fue mi trabajo de grado.',
         stack: ['Vue 3', 'TypeScript', 'Pinia', 'Laravel', 'MySQL'],
         captura: 'calidad.webp',
@@ -107,7 +108,7 @@ export const es: Contenido = {
       },
       {
         nombre: 'Expedientes digitales',
-        resultado: 'PDFs escaneados, archivados y firmados en un solo lugar, en vez de carpetas físicas.',
+        resultado: 'Más de 3.100 documentos digitalizados en dos sedes en los primeros 9 días, en vez de carpetas físicas.',
         detalle: 'Además reestructuré el sistema anterior de adjuntos que generaba el ERP.',
         stack: ['Vue 3', 'Laravel', 'SQL Server'],
         captura: 'expedientes.webp',
