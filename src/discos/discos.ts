@@ -23,11 +23,17 @@ function codigoBarras(seed: number): string {
   return `<svg viewBox="0 0 96 28" aria-hidden="true" fill="currentColor">${o}</svg>`
 }
 
+/** La carátula SVG de un disco (la misma en la discografía y en la sección de IA). */
+function portadaSVG(tx: Textos, d: Disco, i: number): string {
+  const { anio, arte } = PORTADAS[d.id]
+  return `<svg viewBox="0 0 600 600" role="img" aria-label="${llenar(tx.portadaDe, { titulo: d.titulo, idea: d.idea })}" xmlns="http://www.w3.org/2000/svg">${arte(`d${i + 1}`, i + 1, anio, tx.portadas)}</svg>`
+}
+
 function fichaHTML(tx: Textos, d: Disco, i: number): string {
   const c = cat(i)
-  const { lado, anio, acento, arte } = PORTADAS[d.id]
+  const { lado, anio, acento } = PORTADAS[d.id]
   const titulo = esc(d.titulo)
-  const svg = `<svg viewBox="0 0 600 600" role="img" aria-label="${llenar(tx.portadaDe, { titulo: d.titulo, idea: d.idea })}" xmlns="http://www.w3.org/2000/svg">${arte(`d${i + 1}`, i + 1, anio, tx.portadas)}</svg>`
+  const svg = portadaSVG(tx, d, i)
   const pistas = d.pistas.map((t, k) => `<li><span>${String(k + 1).padStart(2, '0')}</span>${esc(t)}</li>`).join('')
   const links = d.enlaces
     .map((e) => `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.texto)}<i aria-hidden="true"> ↗</i><span class="dg-sr"> ${esc(tx.pestana)}</span></a>`)
@@ -42,7 +48,7 @@ function fichaHTML(tx: Textos, d: Disco, i: number): string {
         </div>
         <div class="dg-cara dg-dorso" inert>
           <div class="dg-dorso-int">
-            <p class="dg-dorso-lado"><span>${esc(tx.lados[lado].etiqueta)}</span><span>${c} · ${anio}</span></p>
+            <p class="dg-dorso-lado"><span>${esc(tx.lados[lado as 'A' | 'S'].etiqueta)}</span><span>${c} · ${anio}</span></p>
             <h3>${titulo}</h3>
             <ol class="dg-pistas">${pistas}</ol>
             <p class="dg-hit"><b>★</b> ${esc(d.hit)}</p>
@@ -60,9 +66,40 @@ function fichaHTML(tx: Textos, d: Disco, i: number): string {
 
 const FILAS = [
   { lado: 'A', id: 'lado-a' },
-  { lado: 'B', id: 'ia' },
   { lado: 'S', id: 'sencillos' },
 ] as const
+
+/**
+ * Sección de IA: los discos del lado B, pero sin estante ni vinilo. Cada proyecto es una fila con su carátula (la misma
+ * del disco) y, a la vista, el texto de su contraportada: qué hace y el resultado.
+ */
+export function montarIa(lista: HTMLElement, tx: Textos): boolean {
+  if (lista.dataset.montado) return false
+  lista.dataset.montado = '1'
+  lista.innerHTML = tx.discos
+    .map((d, i) => ({ d, i }))
+    .filter((x) => PORTADAS[x.d.id].lado === 'B')
+    .map(({ d, i }) => {
+      const { anio, acento } = PORTADAS[d.id]
+      const pistas = d.pistas.map((t) => `<li>${esc(t)}</li>`).join('')
+      const links = d.enlaces
+        .map((e) => `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.texto)}<i aria-hidden="true"> ↗</i><span class="dg-sr"> ${esc(tx.pestana)}</span></a>`)
+        .join('')
+      return `<li class="ia-item" style="--ac:${acento}">
+        <figure class="ia-portada">${portadaSVG(tx, d, i)}</figure>
+        <div class="ia-texto">
+          <p class="ia-cat mono">${cat(i)} · ${anio}</p>
+          <h3>${esc(d.titulo)}</h3>
+          <p class="ia-hit">${esc(d.hit)}</p>
+          <ul class="ia-pistas">${pistas}</ul>
+          <p class="ia-cred mono"><span>${esc(tx.creditos)}</span> ${d.creditos.map(esc).join(' · ')}</p>
+          ${links ? `<p class="ia-enlaces mono">${links}</p>` : ''}
+        </div>
+      </li>`
+    })
+    .join('')
+  return true
+}
 
 /** Monta la galería dentro de `estante` (lo marca con la clase dg). Devuelve true si montó. */
 export function montarDiscos(estante: HTMLElement, tx: Textos, nivel: 2 | 3 = 3): boolean {

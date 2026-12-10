@@ -21,7 +21,7 @@ export const es: Contenido = {
     marcaAria: 'Juan Nicolás García, inicio',
     utcTitulo: 'Hora de Colombia',
     navAria: 'Secciones',
-    nav: { inicio: 'Inicio', trabajo: 'Trabajo', web3: 'Web3', ia: 'IA', proyectos: 'Proyectos', sobreMi: 'Sobre mí', contacto: 'Contacto' },
+    nav: { inicio: 'Inicio', trabajo: 'Trabajo', web3: 'Web3', logros: 'Logros', ia: 'IA', proyectos: 'Proyectos', sobreMi: 'Sobre mí', contacto: 'Contacto' },
     menu: 'Menú',
     menuUbicacion: 'Bucaramanga, Colombia · UTC−5',
     idiomaAria: 'Idioma',
@@ -138,7 +138,7 @@ export const es: Contenido = {
     ],
     eventosEnOrden: 'eventos en orden',
     mas: {
-      aria: 'Proyectos y logros en Web3',
+      aria: 'Proyectos en Web3',
       proyectos: [
         { nombre: 'x402 Guard', texto: 'Proxy de pagos para agentes de IA: el agente nunca tiene las llaves y cada pago queda auditado en público.' },
         { nombre: 'Hive Protocol', texto: 'Tres agentes que proponen, ejecutan y validan conocimiento en Hedera, sin intervención humana.' },
@@ -146,6 +146,11 @@ export const es: Contenido = {
       ],
     },
     logros: {
+      cab: {
+        sobre: 'Reconocimientos',
+        titulo: 'Logros',
+        lead: 'Premios en retos internacionales y trabajo con la comunidad de Hedera.',
+      },
       ctf: {
         titulo: '1.º lugar',
         texto: 'en el reto de ciberseguridad Web3 (Capture the Flag) del Hedera DevDay, Denver, 17 de febrero de 2026.',
@@ -167,15 +172,20 @@ export const es: Contenido = {
     visor: { aria: 'Prueba', cerrar: 'Cerrar' },
   },
 
+  ia: {
+    sobre: 'Inteligencia artificial',
+    titulo: 'Agentes que hacen trabajo real',
+    lead: 'Tres sistemas de IA en uso: conectan modelos con datos y herramientas de verdad, con límites claros y registro de lo que hacen.',
+  },
+
   discografia: {
     sello: 'nicOS Records',
     titulo: 'Discografía',
-    lead: 'Catorce proyectos, catorce carátulas.',
+    lead: 'Once proyectos, once carátulas.',
     leadMouse: 'Pasa el mouse para sacar el vinilo; haz clic para leer la contraportada.',
     leadToque: 'Toca un disco para leer la contraportada.',
     lados: {
       A: { titulo: 'Lado A', sub: 'Sistemas que la gente usa todos los días', etiqueta: 'Lado A · Sistemas' },
-      B: { titulo: 'Lado B', sub: 'Agentes de IA que hacen trabajo real', etiqueta: 'Lado B · IA' },
       S: { titulo: 'Sencillos', sub: 'Lo que construyo por mi cuenta', etiqueta: 'Sencillo' },
     },
     portadaDe: 'Portada de {titulo}: {idea}',

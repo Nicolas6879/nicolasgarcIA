@@ -3,7 +3,6 @@
 :root {
   --base: #161b26;
   --hondo: #0f131b;
-  --fondo: rgb(22, 27, 38);
   --sec: #d7dce4;
   --acc: #ff7a45;
   --acc-grad: linear-gradient(90deg, #ff7a45, #ff3d7f);
@@ -30,6 +29,7 @@
   box-sizing: border-box;
 }
 html {
+  background: var(--base);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scrollbar-width: thin;
@@ -41,7 +41,7 @@ html.lenis body {
 }
 body {
   margin: 0;
-  background: var(--fondo);
+  /* sin fondo propio: la base estática está en html y el color de cada sección lo pone la capa .clima (ver main.ts) */
   color: var(--sec);
   font-family: var(--f-text);
   font-size: 1.0625rem;
@@ -410,14 +410,32 @@ main {
 
 /* ---- Inicio ---- */
 /* Capas (de atrás hacia adelante):
-   fondo del body (tono del mundo) → .ola (barrido que trae el tono siguiente) → .palabras (palabra gigante)
+   fondo del body → .clima (tono del mundo) → .ola (barrido que trae el tono siguiente) → .luz (mancha de luz) → .palabras (palabra gigante)
    → ambiente de cada tramo → lienzo de fondo (z1) → contenido (z2) → lienzo de frente (z4) → barra (z20) */
+/* Clima: un hijo por sección con su color de fondo; main.ts solo mueve su opacity */
+.clima,
+.luz {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.clima i,
+.luz i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  will-change: opacity;
+}
+/* Ocupa toda la ventana y baja con transform (no con top: eso obligaba a recalcular el layout en cada fotograma) */
 .ola {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  top: 100%;
+  top: 0;
+  transform: translate3d(0, 100%, 0);
   z-index: -1;
   pointer-events: none;
   background: var(--ola, #11161f);
@@ -443,6 +461,7 @@ main {
   background: linear-gradient(180deg, rgb(255 110 90 / 0.07), transparent);
   opacity: var(--ola-brillo, 1);
 }
+/* Luz del clima: dos manchas suaves por sección (principal arriba a la derecha, reflejo abajo a la izquierda); las crea main.ts dentro de .luz, que va sobre .clima y .ola (orden del DOM) */
 .palabras {
   position: fixed;
   inset: 0;
@@ -793,6 +812,7 @@ main {
 }
 .cab h2,
 .web3-intro h2,
+.ia h2,
 .discografia h2,
 .cierre h2 {
   font-size: clamp(2.6rem, 1.4rem + 3.2vw, 4.75rem);
@@ -1225,14 +1245,14 @@ main {
   line-height: 1.45;
   color: var(--muted);
 }
-.logros {
+ul.logros {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 16px;
   max-width: min(64vw, 760px);
 }
-.logros li {
+ul.logros li {
   display: grid;
   grid-template-columns: 8.5rem 1fr;
   column-gap: 18px;
@@ -1242,11 +1262,11 @@ main {
   background: #141924;
   border: 1px solid var(--border);
 }
-.logros b {
+ul.logros b {
   font: 800 1.35rem/1.05 var(--f-title);
   letter-spacing: -0.01em;
 }
-.logros span {
+ul.logros span {
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--muted);
@@ -1399,6 +1419,131 @@ main {
   max-width: 1360px;
   margin: 0;
   padding: 0 0 20px;
+}
+
+/* ---- IA: tres proyectos como filas de revista (carátula + contraportada a la vista, sin estante ni vinilo) ---- */
+.ia .contenido {
+  padding: 16vh var(--izq) 12vh;
+}
+.ia .lead {
+  max-width: 52ch;
+}
+.ia-lista {
+  list-style: none;
+  margin: 8vh 0 0;
+  padding: 0;
+  display: grid;
+  gap: 72px;
+  max-width: 1080px;
+}
+/* mientras las portadas no se montan (carga perezosa), el hueco reserva casi su alto final */
+.ia-lista:not([data-montado]) {
+  min-height: 1750px;
+}
+.ia-item {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+.ia-item:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+}
+.ia-item:nth-child(even) .ia-portada {
+  order: 2;
+}
+.ia-portada {
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--hondo);
+  box-shadow: 0 30px 50px -22px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.ia-portada svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ia-cat {
+  margin: 0 0 10px;
+  color: var(--ac);
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+}
+.ia-texto h3 {
+  font: 800 clamp(1.6rem, 1.1rem + 1.4vw, 2.3rem) / 1.05 var(--f-title);
+  letter-spacing: -0.02em;
+}
+.ia-hit {
+  margin: 18px 0 0;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--ac);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.ia-pistas {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.ia-pistas li {
+  position: relative;
+  padding-left: 22px;
+}
+.ia-pistas li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 8px;
+  height: 2px;
+  background: var(--ac);
+}
+.ia-cred {
+  margin: 20px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.ia-cred span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.ia-enlaces {
+  margin: 14px 0 0;
+}
+.ia-enlaces a {
+  display: inline-block;
+  color: var(--sec);
+  text-decoration: none;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 0.78rem;
+}
+.ia-enlaces a:hover {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #11141b;
+}
+.ia-enlaces a:focus-visible {
+  outline: 2px solid #cfd6e4;
+  outline-offset: 2px;
+}
+
+/* ---- Logros ---- */
+.logros .contenido {
+  padding: 12vh var(--izq) 14vh;
 }
 
 /* ---- Sobre mí ---- */
@@ -1967,15 +2112,36 @@ main [id] {
   .discografia .contenido {
     padding: 14vh var(--izq) 8vh;
   }
+  .ia .contenido {
+    padding: 14vh 20px 8vh;
+  }
+  .logros .contenido {
+    padding: 8vh 20px 12vh;
+  }
+  .ia-lista {
+    gap: 56px;
+    margin-top: 5vh;
+  }
+  .ia-lista:not([data-montado]) {
+    min-height: 2500px;
+  }
+  .ia-item,
+  .ia-item:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .ia-item:nth-child(even) .ia-portada {
+    order: 0;
+  }
   .dg-hueco:not([data-montado]) {
     min-height: 1500px;
   }
   .proy3,
-  .logros {
+  ul.logros {
     grid-template-columns: 1fr;
     max-width: none;
   }
-  .logros li {
+  ul.logros li {
     grid-template-columns: 1fr;
     row-gap: 4px;
   }
@@ -2181,5 +2347,110 @@ html.quieto.sin-portatil #lienzo-frente {
   }
   .pasos li {
     padding: 3px 10px;
+  }
+}
+
+/* Surco (escritorio): la página como pista de vinilo; muescas por sección, aguja que avanza y contador "NN · m:ss" */
+.guia {
+  position: fixed;
+  right: 18px;
+  top: 18vh;
+  bottom: 18vh;
+  width: 1px;
+  z-index: 25;
+  background: color-mix(in srgb, var(--sec) 22%, transparent);
+}
+.guia-recorrido {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ff7a45, #ff3d7f);
+  opacity: 0.7;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.guia-aguja {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent);
+}
+.guia-aguja::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  width: 10px;
+  height: 1px;
+  background: var(--acc);
+  transform-origin: right center;
+  transform: rotate(30deg);
+}
+.guia-cuenta {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  padding: 4px 6px;
+  margin-right: -6px;
+  border-radius: 4px;
+  background: rgb(12 15 22 / 0.6);
+  font: 400 0.68rem/1 var(--f-mono);
+  color: var(--tenue);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.guia a {
+  position: absolute;
+  right: 0;
+  width: 30px;
+  height: 18px;
+  margin-top: -9px;
+  cursor: pointer;
+}
+.guia a::before {
+  content: '';
+  position: absolute;
+  right: 1px;
+  top: 8px;
+  width: 9px;
+  height: 1px;
+  background: color-mix(in srgb, var(--sec) 45%, transparent);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.guia a:hover::before {
+  background: color-mix(in srgb, var(--sec) 80%, transparent);
+}
+.guia a.activo::before {
+  width: 14px;
+  background: var(--acc);
+}
+.guia a::after {
+  content: attr(data-nombre);
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translate(6px, -50%);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgb(15 19 27 / 0.82);
+  border: 1px solid var(--border);
+  color: #d7dce4;
+  font: 500 0.72rem/1 var(--f-mono);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.guia a:hover::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (max-width: 859px), (pointer: coarse) {
+  .guia {
+    display: none;
   }
 }

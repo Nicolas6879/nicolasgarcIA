@@ -1,0 +1,175 @@
+/* Puentes entre secciones: objetos fijos, sin interacción, movidos solo por el scroll (ver puentes.ts) */
+.pt-sello,
+.pt-tinta,
+.pt-vinilo,
+.pt-volteo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: 0;
+  pointer-events: none;
+  visibility: hidden;
+  /* will-change solo mientras está activo: lo pone puentes.ts (una capa fija por objeto en reposo es memoria perdida) */
+}
+
+/* ---- Puente 1: sello de tinta → vinilo → insignia "NG" ---- */
+.pt-sello {
+  z-index: 3;
+  width: 112px;
+  height: 112px;
+  color: #ff7a2f;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.45));
+}
+.pt-sello svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pt-vinilo {
+  /* detrás del texto (.contenido va en z-index 2), por encima del fondo */
+  z-index: 1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: #0b0b0d;
+  /* borde cálido de 1px + resplandor para que destaque sobre el fondo ámbar oscuro */
+  box-shadow: 0 0 0 1px rgb(255 170 60 / 0.35), 0 0 60px rgb(255 150 50 / 0.18), 0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+.pt-vinilo svg,
+.pt-brillo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.pt-brillo {
+  background: conic-gradient(from 20deg, rgb(255 255 255 / 0.1) 0deg, rgb(255 255 255 / 0.1) 18deg, transparent 50deg, transparent 180deg, rgb(255 255 255 / 0.1) 198deg, rgb(255 255 255 / 0.1) 216deg, transparent 250deg);
+}
+.pt-tinta {
+  z-index: 3;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 3px solid #ff7a2f;
+  box-sizing: border-box;
+}
+.pt-sello.pt-sobre {
+  /* mientras es la etiqueta del vinilo queda por debajo del texto, como el disco */
+  z-index: 1;
+}
+
+/* ---- Puente 2: la carátula se voltea y aterriza como polaroid ---- */
+.pt-volteo {
+  z-index: 15;
+  perspective: 1000px;
+}
+/* Sombra de la carta en vuelo: box-shadow estático (ya difuminado); puentes.ts solo cambia su opacidad y su transform */
+.pt-sombra {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow: 0 20px 26px -2px rgb(0 0 0 / 0.9);
+  pointer-events: none;
+}
+.pt-cuerpo {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.pt-cara {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pt-cara.pt-frente {
+  aspect-ratio: 1;
+  background: var(--hondo, #11141b);
+  box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.75);
+}
+.pt-cara.pt-frente .dg-cara {
+  position: absolute;
+  inset: 0;
+}
+.pt-cara.pt-dorso {
+  top: 0;
+  height: 100%;
+  transform: rotateY(180deg);
+}
+.pt-volteo .pola {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+.pt-volteo .pola img {
+  width: 100%;
+}
+@media (max-width: 859px) {
+  .pt-sello {
+    width: 88px;
+    height: 88px;
+  }
+  .pt-tinta {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* ---- Puente 3: la línea del consenso firma la lista de logros ---- */
+.pt-consenso {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  height: 2px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.pt-lin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  transform-origin: 0 50%;
+}
+.pt-cian {
+  background: #5ec8ff;
+  box-shadow: 0 0 12px 1px rgb(94 200 255 / 0.8);
+}
+.pt-naranja {
+  background: #ff7a45;
+  box-shadow: 0 0 12px 1px rgb(255 122 69 / 0.8);
+}
+.pt-ts {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  white-space: nowrap;
+  font: 500 0.82rem/1 ui-monospace, Consolas, monospace;
+  color: #5ec8ff;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7), 0 0 8px rgb(94 200 255 / 0.5);
+}
+/* al llegar, la lista conserva la misma línea (sin salto): mismo trazo, brillo más bajo */
+.proy3.pt-firmada {
+  position: relative;
+}
+.proy3.pt-firmada::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 2px;
+  background: #ff7a45;
+  box-shadow: 0 0 12px 1px rgb(255 122 69 / 0.5);
+  pointer-events: none;
+}

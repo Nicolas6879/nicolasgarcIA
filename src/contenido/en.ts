@@ -21,7 +21,7 @@ export const en: Contenido = {
     marcaAria: 'Juan Nicolás García, home',
     utcTitulo: 'Colombia time',
     navAria: 'Sections',
-    nav: { inicio: 'Home', trabajo: 'Work', web3: 'Web3', ia: 'AI', proyectos: 'Projects', sobreMi: 'About', contacto: 'Contact' },
+    nav: { inicio: 'Home', trabajo: 'Work', web3: 'Web3', logros: 'Achievements', ia: 'AI', proyectos: 'Projects', sobreMi: 'About', contacto: 'Contact' },
     menu: 'Menu',
     menuUbicacion: 'Bucaramanga, Colombia · UTC−5',
     idiomaAria: 'Language',
@@ -138,7 +138,7 @@ export const en: Contenido = {
     ],
     eventosEnOrden: 'events in order',
     mas: {
-      aria: 'Web3 projects and achievements',
+      aria: 'Web3 projects',
       proyectos: [
         { nombre: 'x402 Guard', texto: 'A payments proxy for AI agents: the agent never holds the keys, and every payment is publicly audited.' },
         { nombre: 'Hive Protocol', texto: 'Three agents that propose, execute and validate knowledge on Hedera, with no human intervention.' },
@@ -146,6 +146,11 @@ export const en: Contenido = {
       ],
     },
     logros: {
+      cab: {
+        sobre: 'Recognition',
+        titulo: 'Achievements',
+        lead: 'Prizes in international challenges and work with the Hedera community.',
+      },
       ctf: {
         titulo: '1st place',
         texto: 'Web3 cybersecurity challenge (Capture the Flag), Hedera DevDay, Denver, Feb 17 2026.',
@@ -167,15 +172,20 @@ export const en: Contenido = {
     visor: { aria: 'Proof', cerrar: 'Close' },
   },
 
+  ia: {
+    sobre: 'Artificial intelligence',
+    titulo: 'Agents that do real work',
+    lead: 'Three AI systems in use: they connect models to real data and tools, with clear limits and a record of what they do.',
+  },
+
   discografia: {
     sello: 'nicOS Records',
     titulo: 'Discography',
-    lead: 'Fourteen projects, fourteen album covers.',
+    lead: 'Eleven projects, eleven album covers.',
     leadMouse: 'Hover to slide out the vinyl; click to read the back cover.',
     leadToque: 'Tap a record to read the back cover.',
     lados: {
       A: { titulo: 'Side A', sub: 'Systems people use every day', etiqueta: 'Side A · Systems' },
-      B: { titulo: 'Side B', sub: 'AI agents that do real work', etiqueta: 'Side B · AI' },
       S: { titulo: 'Singles', sub: 'What I build on my own', etiqueta: 'Single' },
     },
     portadaDe: 'Cover of {titulo}: {idea}',

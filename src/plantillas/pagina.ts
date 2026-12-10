@@ -206,7 +206,6 @@ function trabajo(c: Contenido): string {
 
 function web3(c: Contenido): string {
   const w = c.web3
-  const l = w.logros
   return `<section id="web3" class="tramo web3 mundo" aria-labelledby="h-web3">
         <div class="fijo">
           <div class="web3-intro">
@@ -228,6 +227,33 @@ function web3(c: Contenido): string {
           <ul class="proy3">
             ${w.mas.proyectos.map((p) => `<li class="tarjeta"><b>${e(p.nombre)}</b><span>${e(p.texto)}</span></li>`).join('\n            ')}
           </ul>
+        </div>
+      </section>`
+}
+
+function ia(c: Contenido): string {
+  const t = c.ia
+  return `<section id="ia" class="tramo ia mundo" aria-labelledby="h-ia">
+        <div class="contenido">
+          <header class="cab ia-cab">
+            <p class="mono sobre">${e(t.sobre)}</p>
+            <h2 id="h-ia">${e(t.titulo)}</h2>
+            <p class="lead">${e(t.lead)}</p>
+          </header>
+          <ul id="ia-estante" class="ia-lista" role="list"></ul>
+        </div>
+      </section>`
+}
+
+function logros(c: Contenido): string {
+  const l = c.web3.logros
+  return `<section id="logros" class="tramo logros mundo" aria-labelledby="h-logros">
+        <div class="contenido">
+          <header class="cab logros-cab">
+            <p class="mono sobre">${e(l.cab.sobre)}</p>
+            <h2 id="h-logros">${e(l.cab.titulo)}</h2>
+            <p class="lead">${e(l.cab.lead)}</p>
+          </header>
           <ul class="logros">
             <li id="logro-ctf">
               <b class="num">${e(l.ctf.titulo)}</b>
@@ -365,6 +391,7 @@ export function renderPagina(c: Contenido): string {
 
     <!-- Escena: lienzo de fondo (detrás del texto) y lienzo de frente (encima, solo en momentos puntuales) -->
     <div class="ola" aria-hidden="true"></div>
+    <div class="luz" aria-hidden="true"></div>
     <div class="palabras" aria-hidden="true">
       <div class="palabra palabra-hero" data-p="hero"><span class="p-papel">${e(p.papel)}</span><span class="p-sistema">${e(p.sistema)}</span></div>
       <div class="palabra palabra-sec" data-p="trabajo">${e(p.trabajo)}</div>
@@ -387,13 +414,19 @@ export function renderPagina(c: Contenido): string {
       <!-- 3. WEB3: hashgraph -->
       ${web3(c)}
 
-      <!-- 4. DISCOGRAFÍA: una carátula por proyecto (discos.ts monta la galería al acercarse) -->
+      <!-- 4. IA: los tres proyectos de IA (discos.ts monta las portadas al acercarse) -->
+      ${ia(c)}
+
+      <!-- 5. LOGROS -->
+      ${logros(c)}
+
+      <!-- 6. DISCOGRAFÍA: una carátula por proyecto (discos.ts monta la galería al acercarse) -->
       ${discografia(c)}
 
-      <!-- 5. SOBRE MÍ -->
+      <!-- 7. SOBRE MÍ -->
       ${sobreMi(c)}
 
-      <!-- 6. CIERRE -->
+      <!-- 8. CIERRE -->
       ${cierre(c)}
     </main>
     <div class="lb" role="dialog" aria-modal="true" aria-label="${e(v.aria)}" hidden>

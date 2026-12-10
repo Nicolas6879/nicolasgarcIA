@@ -73,7 +73,7 @@ export interface Contenido {
     marcaAria: string
     utcTitulo: string
     navAria: string
-    nav: { inicio: string; trabajo: string; web3: string; ia: string; proyectos: string; sobreMi: string; contacto: string }
+    nav: { inicio: string; trabajo: string; web3: string; logros: string; ia: string; proyectos: string; sobreMi: string; contacto: string }
     menu: string
     menuUbicacion: string
     idiomaAria: string
@@ -136,6 +136,8 @@ export interface Contenido {
     eventosEnOrden: string
     mas: { aria: string; proyectos: { nombre: string; texto: string }[] }
     logros: {
+      /** Cabecera de la sección Logros. */
+      cab: { sobre: string; titulo: string; lead: string }
       ctf: { titulo: string; texto: string; verMarcador: string; evento: string; pie: string; alt: string }
       hive: { titulo: string; texto: string }
       embajador: { titulo: string; texto: string }
@@ -143,13 +145,15 @@ export interface Contenido {
     }
     visor: { aria: string; cerrar: string }
   }
+  /** Sección de IA: los tres proyectos de IA salen de discografia.discos (los de PORTADAS con lado 'B'). */
+  ia: { sobre: string; titulo: string; lead: string }
   discografia: {
     sello: string
     titulo: string
     lead: string
     leadMouse: string
     leadToque: string
-    lados: { A: { titulo: string; sub: string; etiqueta: string }; B: { titulo: string; sub: string; etiqueta: string }; S: { titulo: string; sub: string; etiqueta: string } }
+    lados: { A: { titulo: string; sub: string; etiqueta: string }; S: { titulo: string; sub: string; etiqueta: string } }
     portadaDe: string
     girar: string
     volver: string
