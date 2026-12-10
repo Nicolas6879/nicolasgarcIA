@@ -696,6 +696,10 @@ main {
   border: 1px solid var(--border-2);
   box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
 }
+.cv-opciones.arriba {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
 .cv-opciones a {
   display: flex;
   justify-content: space-between;

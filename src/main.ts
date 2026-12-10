@@ -184,6 +184,12 @@ btnCv.addEventListener('click', (e) => {
   const abrir = btnCv.getAttribute('aria-expanded') !== 'true'
   btnCv.setAttribute('aria-expanded', String(abrir))
   listaCv.hidden = !abrir
+  if (!abrir) return
+  // el inicio recorta lo que sale de su caja (overflow: hidden): si abajo no cabe, el menú se abre hacia arriba
+  listaCv.classList.remove('arriba')
+  const caja = (btnCv.closest('.fijo') ?? document.body).getBoundingClientRect()
+  const abajo = Math.min(caja.bottom, window.innerHeight)
+  if (listaCv.getBoundingClientRect().bottom > abajo - 8) listaCv.classList.add('arriba')
 })
 document.addEventListener('click', (e) => {
   if (!listaCv.hidden && !(e.target as HTMLElement).closest('.cv')) cerrarCv()
