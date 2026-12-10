@@ -1,7 +1,7 @@
 // Escritorio nicOS: overlay retro con ventanas arrastrables, arranque falso y terminal.
-// Módulo perezoso: main.ts lo importa con import() la primera vez que hace falta.
+// Módulo perezoso: lanzador.ts lo importa con import() la primera vez que hace falta.
 import './nicos.css'
-import { leerDatos, type DatosNicos, type VentanaId } from './datos'
+import type { DatosNicos, VentanaId } from './datos'
 import { crearTerminal, type Terminal } from './terminal'
 
 interface Ventana {
@@ -81,34 +81,34 @@ function contenido(id: VentanaId, d: DatosNicos, w: Ventana, body: HTMLElement) 
       <h2>${esc(partes.join(' '))} <span class="acc">${esc(ape ?? '')}</span></h2>
       <p class="nx-lead">${esc(b.frase)}</p>
       <p class="nx-dim">${esc(b.ubicacion)}</p>
-      <ul class="nx-cifras">${b.cifras.map((f) => `<li><b class="acc">${esc(f.valor)}</b><span>${esc(f.texto)}</span></li>`).join('')}</ul>
+      <ul class="nx-cifras">${b.cifras.map((f) => `<li><b class="acc">${esc(f.cifra)}</b><span>${esc(f.texto)}</span></li>`).join('')}</ul>
       <h3>${esc(b.ensenanzaTitulo)}</h3>
       <p>${esc(b.ensenanza)}</p></article>`
   } else if (id === 'proyectos') {
-    const sis = d.sistemas.items.map((s) => `<li><b>${esc(s.nombre)}</b><span>${esc(s.resultado)}</span></li>`).join('')
-    const pro = d.proyectos.items
+    const sis = d.sistemas.map((s) => `<li><b>${esc(s.nombre)}</b><span>${esc(s.resultado)}</span></li>`).join('')
+    const pro = d.proyectos
       .map((p) => {
         const l = [
-          p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(d.ui.demo)}<span class="sr"> ${esc(d.ui.pestana)}</span></a>` : '',
-          p.repo ? `<a href="${esc(p.repo)}" target="_blank" rel="noopener">${esc(d.ui.repositorio)}<span class="sr"> ${esc(d.ui.pestana)}</span></a>` : '',
+          p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t.demo)}<span class="sr"> ${esc(t.pestana)}</span></a>` : '',
+          p.repo ? `<a href="${esc(p.repo)}" target="_blank" rel="noopener">${esc(t.repositorio)}<span class="sr"> ${esc(t.pestana)}</span></a>` : '',
         ].join('')
         return `<li><b>${esc(p.nombre)}</b><span>${esc(p.texto)}</span><p class="nx-links">${l}</p></li>`
       })
       .join('')
     body.innerHTML = `<article class="nx-doc">
-      <h3>${esc(d.sistemas.titulo)}</h3><ul class="nx-lista">${sis}</ul>
-      <p><a href="#sistemas">${esc(t.verEnPagina)} →</a></p>
-      <h3>${esc(d.proyectos.titulo)}</h3><ul class="nx-lista">${pro}</ul></article>`
+      <h3>${esc(t.sistemasTitulo)}</h3><ul class="nx-lista">${sis}</ul>
+      <p><a href="#trabajo">${esc(t.verEnPagina)} →</a></p>
+      <h3>${esc(t.proyectosTitulo)}</h3><ul class="nx-lista">${pro}</ul></article>`
   } else if (id === 'terminal') {
-    w.terminal = crearTerminal(body, d, { abrir: (v) => abrir(v), salir: () => cerrar() })
+    w.terminal = crearTerminal(body, d, { abrir: (v) => abrir(d, v), salir: () => cerrar() })
   } else if (id === 'correo') {
     const c = d.contacto
     body.innerHTML = `<article class="nx-doc">
-      <p class="nx-eyebrow">${esc(d.ui.correoEtiqueta)}</p>
+      <p class="nx-eyebrow">${esc(t.correoEtiqueta)}</p>
       <p class="nx-mail"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
-      <p><button type="button" class="nx-btn nx-btn-p" data-copiar>${esc(d.ui.copiar)}</button><span class="sr" role="status" data-estado></span></p>
+      <p><button type="button" class="nx-btn nx-btn-p" data-copiar>${esc(t.copiar)}</button><span class="sr" role="status" data-estado></span></p>
       <p class="nx-dim">${esc(c.texto)}</p>
-      <p class="nx-fila"><a class="nx-btn" href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn<span class="sr"> ${esc(d.ui.pestana)}</span></a><a class="nx-btn" href="${esc(c.github)}" target="_blank" rel="noopener">GitHub<span class="sr"> ${esc(d.ui.pestana)}</span></a></p></article>`
+      <p class="nx-fila"><a class="nx-btn" href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn<span class="sr"> ${esc(t.pestana)}</span></a><a class="nx-btn" href="${esc(c.github)}" target="_blank" rel="noopener">GitHub<span class="sr"> ${esc(t.pestana)}</span></a></p></article>`
     const btn = body.querySelector<HTMLButtonElement>('[data-copiar]')!
     const estado = body.querySelector<HTMLElement>('[data-estado]')!
     btn.addEventListener('click', async () => {
@@ -128,8 +128,8 @@ function contenido(id: VentanaId, d: DatosNicos, w: Ventana, body: HTMLElement) 
           ok = false
         }
       }
-      const prev = d.ui.copiar
-      btn.textContent = ok ? d.ui.copiado : d.ui.copiarFallo
+      const prev = t.copiar
+      btn.textContent = ok ? t.copiado : t.copiarFallo
       estado.textContent = btn.textContent
       setTimeout(() => (btn.textContent = prev), 2000)
     })
@@ -414,9 +414,9 @@ function arrancar(alTerminar: () => void) {
 }
 
 // ---------- API pública ----------
-export function abrir(v: VentanaId = 'leeme'): void {
-  d ??= leerDatos()
-  if (!d) return
+/** Abre nicOS (y la ventana `v`). `datos` solo hace falta la primera vez. */
+export function abrir(datos: DatosNicos, v: VentanaId = 'leeme'): void {
+  d ??= datos
   if (!raiz) construir()
   pendiente = v
   if (!abierto) {
@@ -471,17 +471,7 @@ export function cerrar(restaurarFoco = true, atras = true): void {
   }
   window.dispatchEvent(new CustomEvent('nicos:close'))
   if (restaurarFoco) {
-    const destino = previo && previo.isConnected ? previo : document.getElementById('nicos-abrir')
+    const destino = previo && previo.isConnected ? previo : document.querySelector<HTMLElement>('.btn-nicos')
     destino?.focus({ preventScroll: true })
   }
-}
-
-/** Mini-terminal de la sección de contacto: sustituye el bloque estático. */
-export function montarMini(host: HTMLElement): void {
-  d ??= leerDatos()
-  if (!d || host.dataset.montado) return
-  host.dataset.montado = '1'
-  host.textContent = ''
-  host.classList.add('mini-activa')
-  crearTerminal(host, d, { abrir: (id) => abrir(id) }, { compacta: true })
 }

@@ -1,8 +1,11 @@
-/* nicOS: terminal, mini-terminal de contacto y escritorio. Se carga junto al chunk perezoso.
-   Usa los tokens de main.css (--base, --sec, --acc...), así que sigue el tema claro/oscuro en vivo. */
-
-/* El acento sobre fondo claro no llega a 4.5:1 como texto pequeño: versión más oscura solo para texto. */
-/* (--acc-txt se define en main.css.) */
+/* nicOS: terminal y escritorio retro. Se carga junto al chunk perezoso.
+   Usa los tokens de estilo.css (--base, --sec, --acc...) y define aquí los que solo usa nicOS. */
+.nicos {
+  --surface-2: color-mix(in srgb, var(--sec) 11%, var(--base));
+  --acc-txt: var(--acc);
+  --btn-grad: var(--acc-grad);
+  --on-acc: #161b26;
+}
 
 /* ---------- Terminal ---------- */
 .nt {
@@ -48,19 +51,6 @@
   .nt-form:focus-within { border-color: var(--acc); }
   .nt-input { min-height: 42px; }
 }
-
-/* Mini-terminal de la sección de contacto: 6 líneas visibles. */
-.pantalla.mini-activa { display: block; padding: 14px 16px; }
-.nt-mini { background: transparent; padding: 0; height: calc(6 * 1.55 * 0.8125rem); }
-@media (max-width: 859px), (pointer: coarse) {
-  .nt-mini { height: 17.5rem; width: 100%; min-width: 0; box-sizing: border-box; scrollbar-width: none; }
-  .nt-mini::-webkit-scrollbar { display: none; }
-  .pantalla.mini-activa { padding: 12px 14px 0; }
-  .nt-mini .nt-dock { margin: 6px 0 0; padding: 6px 0 12px; background: var(--card-2); border-top: 0; }
-  .nt-mini .nt-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; padding-bottom: 2px; }
-  .nt-mini .nt-chips::-webkit-scrollbar { display: none; }
-}
-.pantalla.mini-activa:focus-within { border-color: var(--acc); }
 
 /* ---------- Overlay ---------- */
 html.nicos-abierto, html.nicos-abierto body { overflow: hidden; overscroll-behavior: none; }

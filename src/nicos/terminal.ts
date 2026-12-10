@@ -1,10 +1,9 @@
-// Motor de la terminal de nicOS (sin dependencias). Se usa tanto en la ventana del escritorio como
-// en la mini-terminal de la sección de contacto. Los textos vienen de los datos del idioma.
+// Motor de la terminal de nicOS (sin dependencias). Los textos vienen de los datos del idioma.
 import type { DatosNicos, VentanaId } from './datos'
 
 type Cmd =
   | 'ayuda' | 'whoami' | 'proyectos' | 'cv' | 'tacano' | 'hedera' | 'contacto' | 'ls' | 'abrir'
-  | 'tema' | 'idioma' | 'limpiar' | 'salir' | 'cafe' | 'sudo'
+  | 'idioma' | 'limpiar' | 'salir' | 'cafe' | 'sudo'
 
 /** [inglés, español] de cada comando; en ambas páginas se aceptan los dos nombres. */
 const NOMBRES: Record<Cmd, [string, string]> = {
@@ -17,7 +16,6 @@ const NOMBRES: Record<Cmd, [string, string]> = {
   contacto: ['contact', 'contacto'],
   ls: ['ls', 'ls'],
   abrir: ['open', 'abrir'],
-  tema: ['theme', 'tema'],
   idioma: ['lang', 'idioma'],
   limpiar: ['clear', 'limpiar'],
   salir: ['exit', 'salir'],
@@ -25,7 +23,7 @@ const NOMBRES: Record<Cmd, [string, string]> = {
   sudo: ['sudo', 'sudo'],
 }
 const EXTRA: Record<string, Cmd> = { 'tacaño': 'tacano', 'café': 'cafe' }
-const ORDEN_AYUDA: Cmd[] = ['ayuda', 'whoami', 'proyectos', 'cv', 'tacano', 'hedera', 'contacto', 'ls', 'abrir', 'tema', 'idioma', 'limpiar', 'salir']
+const ORDEN_AYUDA: Cmd[] = ['ayuda', 'whoami', 'proyectos', 'cv', 'tacano', 'hedera', 'contacto', 'ls', 'abrir', 'idioma', 'limpiar', 'salir']
 
 const VENTANAS: Record<VentanaId, [string, string]> = {
   leeme: ['readme', 'leeme'],
@@ -39,8 +37,8 @@ const EXTRA_VENTANA: Record<string, VentanaId> = { read: 'leeme', 'léeme': 'lee
 export interface Ganchos {
   /** Abre una ventana del escritorio (lo enciende si hace falta). */
   abrir(id: VentanaId): void
-  /** Apaga nicOS. Ausente en la mini-terminal, que no vive dentro del escritorio. */
-  salir?: () => void
+  /** Apaga nicOS. */
+  salir(): void
 }
 
 export interface Terminal {
@@ -84,7 +82,7 @@ function span(clase: string, texto: string): HTMLSpanElement {
   return s
 }
 
-export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc: { compacta?: boolean } = {}): Terminal {
+export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos): Terminal {
   const i = d.lang === 'es' ? 1 : 0
   const t = d.t
   const c = t.comandos
@@ -99,7 +97,7 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
 
   // ---- DOM ----
   const el = document.createElement('div')
-  el.className = 'nt' + (opc.compacta ? ' nt-mini' : '')
+  el.className = 'nt'
   el.setAttribute('data-lenis-prevent', '')
   const log = document.createElement('div')
   log.className = 'nt-log'
@@ -132,7 +130,7 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
   fichas.className = 'nt-chips'
   fichas.setAttribute('role', 'group')
   fichas.setAttribute('aria-label', t.toca)
-  const lista: [Cmd, 0 | 1][] = [['ayuda', 1], ['whoami', 1], ['proyectos', 1], ['cv', 1], ['contacto', 1], ['tema', 0], ['idioma', 0], ['sudo', 0]]
+  const lista: Cmd[] = ['ayuda', 'whoami', 'proyectos', 'cv', 'contacto', 'idioma', 'sudo']
   dock.append(span('nt-hint', t.toca + ' ↓'), fichas, form)
   el.append(log, dock)
   host.append(el)
@@ -165,13 +163,13 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
 
   function proyectos() {
     texto(c.proyectosSistemas)
-    for (const s of d.sistemas.items) linea(['· ' + s.nombre], 'nt-ind')
-    linea([enlace(t.verEnPagina + ' →', '#sistemas', false)], 'nt-ind')
+    for (const s of d.sistemas) linea(['· ' + s.nombre], 'nt-ind')
+    linea([enlace(t.verEnPagina + ' →', '#trabajo', false)], 'nt-ind')
     texto(c.proyectosPropios)
-    for (const p of d.proyectos.items) {
+    for (const p of d.proyectos) {
       const partes: Parte[] = ['· ' + p.nombre]
-      if (p.demo) partes.push('  ', enlace(d.ui.demo, p.demo))
-      if (p.repo) partes.push('  ', enlace(d.ui.repositorio, p.repo))
+      if (p.demo) partes.push('  ', enlace(t.demo, p.demo))
+      if (p.repo) partes.push('  ', enlace(t.repositorio, p.repo))
       linea(partes, 'nt-ind')
     }
   }
@@ -216,17 +214,18 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
       case 'ls': return linea([(Object.keys(VENTANAS) as VentanaId[]).map(ventanaNombre).join('   ')])
       case 'abrir': return abrirVentana(partes[1])
       case 'limpiar': return void (log.textContent = '')
-      case 'tema':
-        document.getElementById('tema')?.click()
-        return texto(c.tema)
       case 'idioma':
         texto(c.idioma)
+        try {
+          localStorage.setItem('lang', d.lang === 'es' ? 'en' : 'es')
+        } catch {
+          /* sin almacenamiento */
+        }
         setTimeout(() => (window.location.href = d.idiomaHref + window.location.hash), 350)
         return
       case 'salir':
-        if (!g.salir) return texto(c.salirFuera)
         texto(c.salir)
-        return void setTimeout(() => g.salir?.(), 450)
+        return void setTimeout(() => g.salir(), 450)
       case 'cafe':
         return void c.cafe.forEach((l, n) => linea([l], n < c.cafe.length - 1 ? 'nt-pre' : ''))
       case 'sudo': {
@@ -313,8 +312,7 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
     input.value = ''
     correr(v)
   })
-  for (const [k, mini] of lista) {
-    if (opc.compacta && !mini) continue
+  for (const k of lista) {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'nt-chip' + (k === 'sudo' ? ' nt-chip-x' : '')
@@ -332,7 +330,7 @@ export function crearTerminal(host: HTMLElement, d: DatosNicos, g: Ganchos, opc:
   })
 
   texto(t.bienvenida)
-  if (!opc.compacta) texto(t.escribe, 'nt-dim') // en la mini-terminal basta el placeholder
+  texto(t.escribe, 'nt-dim')
 
   return { el, enfocar: () => input.focus({ preventScroll: true }) }
 }

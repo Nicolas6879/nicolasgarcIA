@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://nicolasgarcia-dev.vercel.app/sitemap.xml

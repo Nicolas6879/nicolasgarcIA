@@ -1,54 +1,30 @@
 import { defineConfig, type Plugin } from 'vite'
-import { existsSync, rmSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
-import { renderPage, renderHead, hreflangs } from './src/render'
-import { es } from './src/content/es'
-import { en } from './src/content/en'
+import { rmSync } from 'node:fs'
+import { renderPagina } from './src/plantillas/pagina.ts'
+import { renderCabeza } from './src/plantillas/cabeza.ts'
+import { es } from './src/contenido/es.ts'
+import { en } from './src/contenido/en.ts'
 
 // Sitio bilingüe con dos páginas: index.html (inglés, en /) y es/index.html (español, en /es/).
-// Este plugin inserta en cada una el HTML de todas las secciones (para que el texto llegue
-// sin depender de JavaScript), más título, descripción y los alternates hreflang.
-// Como base es './', la página en español está una carpeta más abajo y usa raiz '../'.
-function paginaEstatica(): Plugin[] {
+// Este plugin inserta en cada una el <head> (título, descripción, canonical, hreflang, Open Graph) y el HTML de todas
+// las secciones, generados desde el diccionario del idioma, para que el texto llegue sin depender de JavaScript.
+// SITE_URL cambia el dominio de las URLs absolutas; por defecto es el de producción.
+function paginaEstatica(): Plugin {
   const esPaginaEs = (filename: string) => filename.split(sep).join('/').endsWith('/es/index.html')
-  return [
-    {
-      name: 'pagina-estatica',
-      transformIndexHtml: {
-        order: 'pre',
-        handler(html, ctx) {
-          const existe = (ruta: string) => existsSync(resolve(import.meta.dirname, 'public', ruta))
-          const espanol = esPaginaEs(ctx.filename)
-          return html
-            .replace('<!--head-->', renderHead(espanol ? es : en, (process.env.SITE_URL ?? '').replace(/\/+$/, '')))
-            .replace('<!--app-->', renderPage(espanol ? es : en, { existe, raiz: espanol ? '../' : '' }))
-        },
+  return {
+    name: 'pagina-estatica',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const c = esPaginaEs(ctx.filename) ? es : en
+        return html.replace('<!--head-->', renderCabeza(c, es, en, process.env.SITE_URL)).replace('<!--app-->', renderPagina(c))
       },
     },
-    {
-      name: 'pagina-hreflang',
-      transformIndexHtml: {
-        // Los hreflang se añaden al final: Vite trataría como assets los href con rutas de carpeta.
-        order: 'post',
-        handler(_html, ctx) {
-          // hreflang exige URLs absolutas: sin dominio todavía no se emiten (un href relativo es inválido).
-          // Al publicar: SITE_URL=https://dominio.tld npm run build
-          const sitio = process.env.SITE_URL?.replace(/\/+$/, '')
-          if (!sitio) return []
-          const alt = hreflangs(esPaginaEs(ctx.filename) ? es : en, es, en)
-          return alt.map((a) => ({
-            tag: 'link',
-            attrs: { rel: 'alternate', hreflang: a.hreflang, href: new URL(a.href, `${sitio}${esPaginaEs(ctx.filename) ? '/es/' : '/'}`).href },
-            injectTo: 'head' as const,
-          }))
-        },
-      },
-    },
-  ]
+  }
 }
 
 export default defineConfig({
-  base: './',
   plugins: [
     paginaEstatica(),
     {

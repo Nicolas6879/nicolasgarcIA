@@ -1,61 +1,51 @@
-// Datos de nicOS: se generan en el build (render.ts) desde el contenido del idioma de la página y
-// se incrustan como JSON en el HTML. Así los módulos perezosos no cargan es.ts ni en.ts.
-import type { Contenido, Idioma } from '../content/tipos'
+// Datos de nicOS: salen del diccionario del idioma de la página (contenido/es.ts o en.ts), sin duplicar textos.
+import type { Contenido, Disco, IdDisco, Idioma } from '../contenido/tipos'
 
 export type VentanaId = 'leeme' | 'proyectos' | 'terminal' | 'correo' | 'cv'
 
 export interface DatosNicos {
   lang: Idioma
   t: Contenido['nicos']
-  ui: { copiar: string; copiado: string; copiarFallo: string; demo: string; repositorio: string; pestana: string; correoEtiqueta: string }
-  bio: { nombre: string; eyebrow: string; frase: string; ubicacion: string; cifras: { valor: string; texto: string }[]; ensenanzaTitulo: string; ensenanza: string }
-  sistemas: { titulo: string; items: { nombre: string; resultado: string }[] }
-  proyectos: { titulo: string; items: { nombre: string; texto: string; demo?: string; repo?: string }[] }
+  bio: { nombre: string; eyebrow: string; frase: string; ubicacion: string; cifras: { cifra: string; texto: string }[]; ensenanzaTitulo: string; ensenanza: string }
+  sistemas: { nombre: string; resultado: string }[]
+  proyectos: { nombre: string; texto: string; demo?: string; repo?: string }[]
   contacto: { texto: string; email: string; linkedin: string; github: string }
   cv: { propio: { href: string; etiqueta: string }; otro: { href: string; etiqueta: string } }
-  /** Página en el otro idioma (ya con el prefijo de raíz). */
+  /** Página en el otro idioma. */
   idiomaHref: string
 }
 
-/** Se ejecuta en el build (vite.config -> render.ts). `raiz` es '' en inglés y '../' en español. */
-export function datosNicos(c: Contenido, raiz: string): DatosNicos {
-  const u = c.ui
+/** Discos de la discografía que son sistemas en producción (Lado A); el resto son proyectos propios. */
+const SISTEMAS: IdDisco[] = ['calidad', 'preoperacionales', 'expedientes', 'migracion']
+const PROPIOS: IdDisco[] = ['tacano', 'willys', 'pulso', 'scoutbrief', 'roast', 'hive', 'verifichain', 'x402']
+
+export function datosNicos(c: Contenido): DatosNicos {
+  const d = c.discografia
+  const es = c.lang === 'es'
+  const disco = (id: IdDisco): Disco => d.discos.find((x) => x.id === id)!
+  const enlace = (x: Disco, etiqueta: string) => x.enlaces.find((e) => e.texto === etiqueta)?.url
   return {
-    lang: c.meta.lang,
+    lang: c.lang,
     t: c.nicos,
-    ui: { copiar: u.copiar, copiado: u.copiado, copiarFallo: u.copiarFallo, demo: u.demo, repositorio: u.repositorio, pestana: u.pestana, correoEtiqueta: u.correoEtiqueta },
     bio: {
       nombre: c.inicio.nombre,
-      eyebrow: c.inicio.eyebrow,
-      frase: c.inicio.frase,
-      ubicacion: c.inicio.ubicacion,
-      cifras: c.inicio.cifras,
-      ensenanzaTitulo: c.ensenanza.titulo,
-      ensenanza: c.ensenanza.texto,
+      eyebrow: c.nicos.bio.eyebrow,
+      frase: c.nicos.bio.frase,
+      ubicacion: c.nicos.bio.ubicacion,
+      cifras: c.nicos.bio.cifras,
+      ensenanzaTitulo: c.nicos.ensenanzaTitulo,
+      ensenanza: c.sobreMi.ensenanza.texto,
     },
-    sistemas: { titulo: c.sistemas.titulo, items: c.sistemas.items.map((i) => ({ nombre: i.nombre, resultado: i.resultado })) },
-    proyectos: { titulo: c.proyectos.titulo, items: c.proyectos.items },
-    contacto: { texto: c.contacto.texto, email: c.contacto.email, linkedin: c.contacto.linkedin, github: c.contacto.github },
+    sistemas: SISTEMAS.map((id) => ({ nombre: disco(id).titulo, resultado: disco(id).hit })),
+    proyectos: PROPIOS.map((id) => {
+      const x = disco(id)
+      return { nombre: x.titulo, texto: x.hit, demo: enlace(x, d.verEnlaces.demo), repo: enlace(x, d.verEnlaces.repositorio) }
+    }),
+    contacto: { texto: c.nicos.contactoTexto, email: c.autor.email, linkedin: c.autor.linkedin, github: c.autor.github },
     cv: {
-      propio: { href: raiz + u.cvPropio, etiqueta: c.nicos.cvPropio },
-      otro: { href: raiz + u.cvOtro.archivo, etiqueta: u.cvOtro.texto },
+      propio: { href: `/cv/Juan-Nicolas-Garcia-CV-${es ? 'ES' : 'EN'}.pdf`, etiqueta: c.nicos.cvPropio },
+      otro: { href: `/cv/Juan-Nicolas-Garcia-CV-${es ? 'EN' : 'ES'}.pdf`, etiqueta: c.nicos.cvOtro },
     },
-    idiomaHref: raiz + u.idioma.ruta,
-  }
-}
-
-/** Serializa para incrustar en <script type="application/json"> sin poder cerrarlo. */
-export function jsonSeguro(d: DatosNicos): string {
-  return JSON.stringify(d).replace(/</g, '\\u003c').replace(/&/g, '\\u0026')
-}
-
-/** En el navegador: lee los datos incrustados. */
-export function leerDatos(): DatosNicos | null {
-  const el = document.getElementById('nicos-datos')
-  if (!el?.textContent) return null
-  try {
-    return JSON.parse(el.textContent) as DatosNicos
-  } catch {
-    return null
+    idiomaHref: es ? '/' : '/es/',
   }
 }

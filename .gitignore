@@ -10,3 +10,6 @@ muestrario-color.html
 .vercel
 .env*
 revision/
+
+# Prototipo anterior (referencia local)
+prototipo/

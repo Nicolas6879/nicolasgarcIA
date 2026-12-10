@@ -1,10 +1,12 @@
 // Genera public/og.png (1200x630) capturando herramientas/og.html con Edge headless y comprimiendo con sharp.
 // Uso: node herramientas/og.mjs   (EDGE=<ruta> si Edge no está en la ruta por defecto)
+// sharp no es dependencia del proyecto: si no está instalado, apunta SHARP_MODULES a una carpeta node_modules que lo tenga.
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
-const sharp = (await import('sharp')).default
+import { createRequire } from 'node:module'
+const sharp = createRequire(process.env.SHARP_MODULES ? process.env.SHARP_MODULES + '/' : import.meta.url)('sharp')
 const edge = process.env.EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 const tmp = resolve(process.env.TEMP ?? '.', 'og-raw.png')
 rmSync(tmp, { force: true })
